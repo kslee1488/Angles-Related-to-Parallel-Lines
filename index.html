@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angles Related to Parallel Lines (AB // CD)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        canvas { 
+            background: white; 
+            border-radius: 0.75rem; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            touch-action: none;
+        }
+        
+        /* Custom Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            margin-top: -8px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        .active-btn {
+            background-color: #3b82f6 !important;
+            color: white !important;
+            border-color: #3b82f6 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 p-4 md:p-8 flex flex-col items-center relative">
+
+    <!-- Name Input Modal -->
+    <div id="nameModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md transform transition-all">
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">🏆 Enter Quiz Mode</h2>
+            <p class="text-slate-500 mb-6">Test your knowledge of angle relationships!</p>
+            
+            <label class="block text-sm font-semibold text-slate-700 mb-2">What is your name?</label>
+            <input type="text" id="playerNameInput" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl mb-6 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" placeholder="e.g., Alex">
+            
+            <div class="flex justify-end gap-3">
+                <button id="cancelQuizBtn" class="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-100 rounded-xl transition-colors">Cancel</button>
+                <button id="startQuizBtn" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-sm shadow-blue-200 transition-all">Start Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-5xl w-full">
+        <header class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900">Angles Related to Parallel Lines (AB // CD)</h1>
+                <p class="text-slate-600 mt-2">Explore the relationships between angles when a transversal cuts parallel lines.</p>
+            </div>
+            
+            <!-- Quiz Score Display (Hidden initially) -->
+            <div id="quizStats" class="hidden shrink-0 flex gap-6 bg-white px-6 py-3 rounded-xl shadow-sm border border-slate-200">
+                <div>
+                    <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Player</p>
+                    <p id="playerNameDisplay" class="font-bold text-slate-800 text-lg"></p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Score</p>
+                    <p id="playerScoreDisplay" class="font-bold text-blue-600 text-lg">0 / 0</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex flex-col lg:flex-row gap-6">
+            
+            <!-- Controls Sidebar -->
+            <div class="w-full lg:w-1/3 flex flex-col gap-4">
+                
+                <!-- Exploration Mode Controls -->
+                <div id="exploreControls" class="flex flex-col gap-4">
+                    <!-- Angle Slider -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                        <label class="block text-sm font-semibold mb-3 flex justify-between">
+                            <span>Transversal Angle</span>
+                            <span id="angleValue" class="text-blue-600 font-bold">60°</span>
+                        </label>
+                        <input type="range" id="angleSlider" min="30" max="150" value="60">
+                    </div>
+
+                    <!-- Mode Selection -->
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col gap-2">
+                        <h2 class="text-sm font-semibold mb-2">Select Angle Relationship</h2>
+                        <button class="mode-btn active-btn w-full text-left px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 transition-colors" data-mode="corresponding">
+                            Corresponding Angles
+                        </button>
+                        <button class="mode-btn w-full text-left px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 transition-colors" data-mode="alternate">
+                            Alternate Angles
+                        </button>
+                        <button class="mode-btn w-full text-left px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 transition-colors" data-mode="interior">
+                            Interior Angles
+                        </button>
+                    </div>
+
+                    <!-- Explanation Box -->
+                    <div class="bg-blue-50 p-5 rounded-xl border border-blue-100">
+                        <h3 id="infoTitle" class="font-bold text-blue-900 text-lg mb-2">Corresponding Angles</h3>
+                        <p id="infoDesc" class="text-sm text-blue-800 mb-4 leading-relaxed">
+                            Corresponding angles are in the same relative position at each intersection. When lines AB and CD are parallel, corresponding angles are equal.
+                        </p>
+                        <div class="bg-white p-3 rounded-lg border border-blue-200">
+                            <p class="text-sm font-semibold text-slate-700 mb-1">Currently Highlighting:</p>
+                            <p id="pairInfo" class="text-lg font-bold text-blue-600">∠2 = ∠6 = 60°</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Enter Quiz Button -->
+                    <button id="enterQuizBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-sm shadow-indigo-200 transition-colors text-lg flex justify-center items-center gap-2">
+                        <span>🏆</span> Enter Quiz Mode
+                    </button>
+                </div>
+
+                <!-- Quiz Mode Controls (Hidden initially) -->
+                <div id="quizControls" class="hidden flex flex-col gap-4">
+                    <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100 shadow-sm relative">
+                        <button id="exitQuizBtn" class="absolute top-4 right-4 text-sm font-bold text-indigo-400 hover:text-indigo-700 transition">Exit</button>
+                        <h3 class="font-bold text-indigo-900 text-xl mb-1">Quiz Question</h3>
+                        <p id="quizRuleHint" class="text-xs text-indigo-600 font-bold uppercase tracking-wider mb-4">Rule Hint</p>
+                        
+                        <p id="quizQuestionText" class="text-indigo-900 mb-5 font-medium text-lg leading-snug">
+                            If ∠3 = 120°, what is the measure of ∠6?
+                        </p>
+                        
+                        <div class="flex gap-2">
+                            <input type="number" id="quizAnswerInput" class="w-full px-4 py-3 bg-white border border-indigo-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-lg text-slate-800 placeholder-slate-400" placeholder="Degrees...">
+                            <button id="quizSubmitBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg transition shrink-0">Check</button>
+                        </div>
+                        
+                        <p id="quizFeedback" class="mt-4 text-lg font-bold hidden"></p>
+                        <button id="quizNextBtn" class="mt-4 w-full bg-indigo-200 hover:bg-indigo-300 text-indigo-900 font-bold py-3 px-4 rounded-lg transition hidden">Next Question</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Canvas Container -->
+            <div class="w-full lg:w-2/3 flex justify-center items-start">
+                <div class="w-full relative" style="max-width: 650px;">
+                    <canvas id="geometryCanvas" width="650" height="450" class="w-full h-auto"></canvas>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('geometryCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Exploration UI Elements
+        const slider = document.getElementById('angleSlider');
+        const angleValueTxt = document.getElementById('angleValue');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const infoTitle = document.getElementById('infoTitle');
+        const infoDesc = document.getElementById('infoDesc');
+        const pairInfo = document.getElementById('pairInfo');
+        const exploreControls = document.getElementById('exploreControls');
+        
+        // Quiz UI Elements
+        const nameModal = document.getElementById('nameModal');
+        const quizControls = document.getElementById('quizControls');
+        const quizStats = document.getElementById('quizStats');
+        const quizFeedback = document.getElementById('quizFeedback');
+        const quizAnswerInput = document.getElementById('quizAnswerInput');
+        const quizSubmitBtn = document.getElementById('quizSubmitBtn');
+        const quizNextBtn = document.getElementById('quizNextBtn');
+
+        // State Variables
+        let transversalAngleDeg = parseInt(slider.value);
+        let currentMode = 'corresponding';
+        let pairIndex = 0;
+        let lastTime = 0;
+        let timer = 0;
+        const CYCLE_TIME = 3000;
+
+        // Quiz State Variables
+        let isQuizMode = false;
+        let playerName = '';
+        let score = 0;
+        let attempts = 0;
+        let questionAnswered = false;
+        let quizQuestion = { rule: '', givenNum: 0, targetNum: 0, expected: 0 };
+        let autoAdvanceTimeout = null;
+
+        // Geometry setup
+        const lineY1 = 150; // Line AB
+        const lineY2 = 300; // Line CD
+        const centerX = 325; // Middle of canvas width
+
+        // Angle Naming Mapping
+        const angleNames = {
+            1: 'AFE', 2: 'BFE', 3: 'AFG', 4: 'BFG',
+            5: 'CGF', 6: 'DGF', 7: 'CGH', 8: 'DGH'
+        };
+
+        // Modes Data
+        const angleData = {
+            'corresponding': {
+                title: 'Corresponding Angles',
+                desc: 'Lie in the same relative position at each intersection. They form an "F" shape. Because AB // CD, corresponding angles are perfectly equal to each other.',
+                pairs: [ [1,5], [2,6], [3,7], [4,8] ],
+                relation: 'equal'
+            },
+            'alternate': {
+                title: 'Alternate Angles',
+                desc: 'Lie on opposite sides of the transversal, and between the parallel lines. They form a "Z" shape. Because AB // CD, alternate angles are equal to each other.',
+                pairs: [ [3,6], [4,5] ],
+                relation: 'equal'
+            },
+            'interior': {
+                title: 'Interior Angles',
+                desc: 'Lie on the same side of the transversal, and between the parallel lines. They form a "U" shape. Because AB // CD, they are supplementary (they add up to 180°).',
+                pairs: [ [3,5], [4,6] ],
+                relation: 'supplementary'
+            }
+        };
+
+        // --- Event Listeners (Exploration) ---
+        slider.addEventListener('input', (e) => {
+            transversalAngleDeg = parseInt(e.target.value);
+            angleValueTxt.innerText = transversalAngleDeg + '°';
+            updateUI();
+        });
+
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                modeBtns.forEach(b => b.classList.remove('active-btn'));
+                e.target.classList.add('active-btn');
+                currentMode = e.target.dataset.mode;
+                pairIndex = 0; // Reset index
+                timer = 0; // Reset timer
+                updateUI();
+            });
+        });
+
+        // --- Event Listeners (Quiz Mode) ---
+        document.getElementById('enterQuizBtn').addEventListener('click', () => {
+            nameModal.classList.remove('hidden');
+            document.getElementById('playerNameInput').focus();
+        });
+
+        document.getElementById('cancelQuizBtn').addEventListener('click', () => {
+            nameModal.classList.add('hidden');
+        });
+
+        document.getElementById('startQuizBtn').addEventListener('click', () => {
+            const name = document.getElementById('playerNameInput').value.trim();
+            if (!name) return alert("Please enter your name to start the quiz!");
+            
+            playerName = name;
+            score = 0;
+            attempts = 0;
+            isQuizMode = true;
+            
+            nameModal.classList.add('hidden');
+            exploreControls.classList.add('hidden');
+            quizControls.classList.remove('hidden');
+            quizStats.classList.remove('hidden');
+            
+            document.getElementById('playerNameDisplay').innerText = playerName;
+            updateScoreDisplay();
+            generateNextQuestion();
+        });
+
+        document.getElementById('exitQuizBtn').addEventListener('click', () => {
+            isQuizMode = false;
+            exploreControls.classList.remove('hidden');
+            quizControls.classList.add('hidden');
+            quizStats.classList.add('hidden');
+            updateUI(); // Restore normal exploration UI
+        });
+
+        quizSubmitBtn.addEventListener('click', checkAnswer);
+        quizNextBtn.addEventListener('click', generateNextQuestion);
+        
+        quizAnswerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !questionAnswered) {
+                checkAnswer();
+            } else if (e.key === 'Enter' && questionAnswered) {
+                generateNextQuestion();
+            }
+        });
+
+        // --- Logic Methods ---
+
+        function updateUI() {
+            if (isQuizMode) return; // Do not update exploration UI while in quiz mode
+            
+            const data = angleData[currentMode];
+            infoTitle.innerText = data.title;
+            infoDesc.innerText = data.desc;
+            
+            const pair = data.pairs[pairIndex];
+            const angle1Deg = getAngleValue(pair[0]);
+            const angle2Deg = getAngleValue(pair[1]);
+
+            if (data.relation === 'equal') {
+                pairInfo.innerText = `∠${angleNames[pair[0]]} = ∠${angleNames[pair[1]]} = ${angle1Deg}°`;
+            } else {
+                pairInfo.innerText = `∠${angleNames[pair[0]]} (${angle1Deg}°) + ∠${angleNames[pair[1]]} (${angle2Deg}°) = 180°`;
+            }
+        }
+
+        function getAngleValue(angleNum) {
+            // Numbers 2, 3, 6, 7 match the transversal angle (if measured from right)
+            // Numbers 1, 4, 5, 8 are 180 - transversal angle
+            if ([2, 3, 6, 7].includes(angleNum)) {
+                return transversalAngleDeg;
+            } else {
+                return 180 - transversalAngleDeg;
+            }
+        }
+
+        function updateScoreDisplay() {
+            document.getElementById('playerScoreDisplay').innerText = `${score} / ${attempts}`;
+        }
+
+        function generateNextQuestion() {
+            if (autoAdvanceTimeout) {
+                clearTimeout(autoAdvanceTimeout);
+                autoAdvanceTimeout = null;
+            }
+            questionAnswered = false;
+            
+            // Randomly select Rule
+            const rules = ['corresponding', 'alternate', 'interior'];
+            const rule = rules[Math.floor(Math.random() * rules.length)];
+            currentMode = rule;
+
+            // Random transversal angle (Between 30 and 150, multiple of 5)
+            transversalAngleDeg = Math.floor(Math.random() * 25) * 5 + 30; 
+            
+            // Random Pair selection
+            const pairs = angleData[rule].pairs;
+            pairIndex = Math.floor(Math.random() * pairs.length);
+            const pair = pairs[pairIndex];
+            
+            // Randomly pick which is Given and which is Target
+            const isFirstGiven = Math.random() > 0.5;
+            quizQuestion.givenNum = isFirstGiven ? pair[0] : pair[1];
+            quizQuestion.targetNum = isFirstGiven ? pair[1] : pair[0];
+            quizQuestion.rule = rule;
+            quizQuestion.expected = getAngleValue(quizQuestion.targetNum);
+
+            // Update Quiz UI Text
+            document.getElementById('quizRuleHint').innerText = `Hint: Use ${angleData[rule].title} Rule`;
+            document.getElementById('quizQuestionText').innerHTML = `If <b>∠${angleNames[quizQuestion.givenNum]} = ${getAngleValue(quizQuestion.givenNum)}°</b>, what is the measure of <b>∠${angleNames[quizQuestion.targetNum]}</b>?`;
+            
+            // Reset Inputs
+            quizAnswerInput.value = '';
+            quizAnswerInput.disabled = false;
+            quizSubmitBtn.style.display = 'block';
+            quizNextBtn.classList.add('hidden');
+            quizFeedback.classList.add('hidden');
+            
+            setTimeout(() => quizAnswerInput.focus(), 100);
+        }
+
+        function checkAnswer() {
+            const inputStr = quizAnswerInput.value.trim();
+            if (inputStr === '') return;
+            
+            const ans = parseInt(inputStr);
+            questionAnswered = true;
+            attempts++;
+            
+            quizFeedback.classList.remove('hidden');
+            quizAnswerInput.disabled = true;
+            quizSubmitBtn.style.display = 'none';
+            
+            if (ans === quizQuestion.expected) {
+                score++;
+                quizFeedback.innerText = "✨ Correct! Next question in 3s...";
+                quizFeedback.className = "mt-4 text-lg font-bold text-green-600";
+                
+                autoAdvanceTimeout = setTimeout(() => {
+                    if (isQuizMode) generateNextQuestion();
+                }, 3000);
+            } else {
+                quizFeedback.innerText = `❌ Incorrect. The correct answer is ${quizQuestion.expected}°.`;
+                quizFeedback.className = "mt-4 text-lg font-bold text-red-600";
+                
+                // Only show next button manually if incorrect
+                quizNextBtn.classList.remove('hidden');
+            }
+            
+            updateScoreDisplay();
+        }
+
+        // --- Drawing Methods ---
+
+        function drawParallelMarker(x, y) {
+            ctx.beginPath();
+            ctx.moveTo(x - 8, y - 8);
+            ctx.lineTo(x + 4, y);
+            ctx.lineTo(x - 8, y + 8);
+            ctx.strokeStyle = '#e2e8f0'; 
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(x - 8, y - 8);
+            ctx.lineTo(x + 4, y);
+            ctx.lineTo(x - 8, y + 8);
+            ctx.strokeStyle = '#f59e0b'; 
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        function drawLabel(text, x, y, bg = false) {
+            ctx.font = 'bold 20px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            if (bg) {
+                const width = ctx.measureText(text).width + 16;
+                ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                ctx.beginPath();
+                ctx.roundRect(x - width/2, y - 14, width, 28, 6);
+                ctx.fill();
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+            
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText(text, x, y);
+        }
+
+        function drawAngleArc(cx, cy, startAngle, endAngle, number, isActive, colorClass) {
+            const radius = 40;
+            
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, radius, startAngle, endAngle);
+            ctx.closePath();
+            
+            if (isActive) {
+                ctx.fillStyle = colorClass === 'A' ? 'rgba(59, 130, 246, 0.4)' : 'rgba(244, 63, 94, 0.4)'; // Blue or Rose
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = colorClass === 'A' ? '#2563eb' : '#e11d48';
+            } else {
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.3)';
+                ctx.fill();
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = '#94a3b8';
+            }
+            ctx.stroke();
+
+            // Label positioning
+            let mid = (startAngle + endAngle) / 2;
+            const labelRadius = radius + 35; // Slightly adjusted for wider text
+            const lx = cx + Math.cos(mid) * labelRadius;
+            const ly = cy + Math.sin(mid) * labelRadius;
+            
+            const angleSize = getAngleValue(number);
+            let displayValue = angleSize + '°';
+
+            // Quiz UI overriding the angle text values
+            if (isQuizMode) {
+                if (number === quizQuestion.targetNum) {
+                    displayValue = questionAnswered ? angleSize + '°' : '?';
+                } else if (number !== quizQuestion.givenNum) {
+                    displayValue = ''; // Hide irrelevant angle sizes during quiz
+                }
+            }
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // Draw Angle Name
+            ctx.font = isActive ? 'bold 15px Inter' : '13px Inter';
+            ctx.fillStyle = isActive ? (colorClass === 'A' ? '#1d4ed8' : '#be123c') : '#475569';
+            let yOffset = displayValue ? -10 : 0;
+            ctx.fillText('∠' + angleNames[number], lx, ly + yOffset);
+            
+            if (displayValue) {
+                // Draw Angle Size
+                ctx.font = isActive ? (displayValue === '?' ? 'bold 24px Inter' : 'bold 15px Inter') : '13px Inter';
+                ctx.fillStyle = isActive ? (colorClass === 'A' ? '#2563eb' : '#e11d48') : '#64748b';
+                ctx.fillText(displayValue, lx, ly + 10);
+            }
+        }
+
+        function drawScene() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const activePair = angleData[currentMode].pairs[pairIndex];
+            const relation = angleData[currentMode].relation;
+
+            // Transversal Calculation (Calculated early for points)
+            const rad = -transversalAngleDeg * Math.PI / 180;
+            const centerY = (lineY1 + lineY2) / 2;
+            
+            // Intersections
+            const topX = centerX + (lineY1 - centerY) / Math.tan(rad);
+            const botX = centerX + (lineY2 - centerY) / Math.tan(rad);
+
+            // Extend transversal lines
+            const extLength = 150;
+            const tX1 = topX + extLength * Math.cos(rad);
+            const tY1 = lineY1 + extLength * Math.sin(rad); 
+            const tX2 = botX - extLength * Math.cos(rad);
+            const tY2 = lineY2 - extLength * Math.sin(rad);
+
+            // Define points for highlights and drawing
+            const pts = {
+                A: {x: 50, y: lineY1}, B: {x: 600, y: lineY1},
+                C: {x: 50, y: lineY2}, D: {x: 600, y: lineY2},
+                E: {x: tX1, y: tY1}, F: {x: topX, y: lineY1},
+                G: {x: botX, y: lineY2}, H: {x: tX2, y: tY2}
+            };
+
+            // --- Draw Highlights for F, Z, U shapes ---
+            let highlightPair = [];
+            let rule = currentMode;
+            if (isQuizMode) {
+                const n1 = quizQuestion.givenNum;
+                const n2 = quizQuestion.targetNum;
+                highlightPair = [Math.min(n1, n2), Math.max(n1, n2)];
+                rule = quizQuestion.rule;
+            } else {
+                highlightPair = activePair;
+            }
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 16;
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.4)'; // Vibrant Translucent Yellow
+            
+            const drawHighlightPath = (points) => {
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, points[0].y);
+                for(let i=1; i<points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+                ctx.stroke();
+            };
+
+            const strPair = highlightPair.join(',');
+            
+            if (rule === 'corresponding') {
+                // "F" Shapes
+                if (strPair === '1,5') { drawHighlightPath([pts.E, pts.G]); drawHighlightPath([pts.F, pts.A]); drawHighlightPath([pts.G, pts.C]); }
+                else if (strPair === '2,6') { drawHighlightPath([pts.E, pts.G]); drawHighlightPath([pts.F, pts.B]); drawHighlightPath([pts.G, pts.D]); }
+                else if (strPair === '3,7') { drawHighlightPath([pts.F, pts.H]); drawHighlightPath([pts.F, pts.A]); drawHighlightPath([pts.G, pts.C]); }
+                else if (strPair === '4,8') { drawHighlightPath([pts.F, pts.H]); drawHighlightPath([pts.F, pts.B]); drawHighlightPath([pts.G, pts.D]); }
+            } else if (rule === 'alternate') {
+                // "Z" Shapes
+                if (strPair === '3,6') { drawHighlightPath([pts.A, pts.F, pts.G, pts.D]); }
+                else if (strPair === '4,5') { drawHighlightPath([pts.B, pts.F, pts.G, pts.C]); }
+            } else if (rule === 'interior') {
+                // "U" Shapes
+                if (strPair === '3,5') { drawHighlightPath([pts.A, pts.F, pts.G, pts.C]); }
+                else if (strPair === '4,6') { drawHighlightPath([pts.B, pts.F, pts.G, pts.D]); }
+            }
+
+            // --- Draw Base Lines ---
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#334155';
+            
+            // Draw AB
+            ctx.beginPath(); ctx.moveTo(pts.A.x, pts.A.y); ctx.lineTo(pts.B.x, pts.B.y); ctx.stroke();
+            drawLabel("A", 70, lineY1 - 20); drawLabel("B", 580, lineY1 - 20);
+            drawParallelMarker(150, lineY1);
+            
+            // Draw CD
+            ctx.beginPath(); ctx.moveTo(pts.C.x, pts.C.y); ctx.lineTo(pts.D.x, pts.D.y); ctx.stroke();
+            drawLabel("C", 70, lineY2 - 20); drawLabel("D", 580, lineY2 - 20);
+            drawParallelMarker(150, lineY2);
+
+            // Draw Transversal
+            ctx.beginPath();
+            ctx.moveTo(pts.E.x, pts.E.y);
+            ctx.lineTo(pts.H.x, pts.H.y);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Draw Points E, F, G, H on Transversal
+            ctx.fillStyle = '#0f172a';
+            const pointsArr = [
+                {x: pts.E.x, y: pts.E.y, label: 'E', ox: -15, oy: -20},
+                {x: pts.F.x, y: pts.F.y, label: 'F', ox: -25, oy: -25},
+                {x: pts.G.x, y: pts.G.y, label: 'G', ox: -25, oy: 25},
+                {x: pts.H.x, y: pts.H.y, label: 'H', ox: 15, oy: 20}
+            ];
+            pointsArr.forEach(pt => {
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                drawLabel(pt.label, pt.x + pt.ox, pt.y + pt.oy, true);
+            });
+
+            // Draw Angles
+            const drawIntersections = (x, y, startNum) => {
+                const right = 0;
+                const upTransversal = rad;
+                const left = -Math.PI;
+                const downTransversal = rad + Math.PI;
+
+                const angles = [
+                    { num: startNum, start: left, end: upTransversal },
+                    { num: startNum + 1, start: upTransversal, end: right },
+                    { num: startNum + 2, start: downTransversal, end: Math.PI },
+                    { num: startNum + 3, start: right, end: downTransversal }
+                ];
+
+                angles.forEach(ang => {
+                    let isActive = false;
+                    let colorClass = 'A';
+                    
+                    if (isQuizMode) {
+                        if (ang.num === quizQuestion.givenNum) {
+                            isActive = true;
+                            colorClass = 'A'; // Blue for given
+                        } else if (ang.num === quizQuestion.targetNum) {
+                            isActive = true;
+                            colorClass = 'B'; // Rose for target/question
+                        }
+                    } else {
+                        // Exploration mode behavior
+                        isActive = activePair.includes(ang.num);
+                        colorClass = (relation === 'supplementary' && ang.num === activePair[1]) ? 'B' : 'A';
+                    }
+
+                    drawAngleArc(x, y, ang.start, ang.end, ang.num, isActive, colorClass);
+                });
+            };
+
+            // Top Intersection (Angles 1, 2, 3, 4)
+            drawIntersections(topX, lineY1, 1);
+            
+            // Bottom Intersection (Angles 5, 6, 7, 8)
+            drawIntersections(botX, lineY2, 5);
+        }
+
+        // Animation Loop
+        function animate(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = timestamp - lastTime;
+            lastTime = timestamp;
+            
+            // Only auto-cycle if NOT in quiz mode
+            if (!isQuizMode) {
+                timer += dt;
+                if (timer > CYCLE_TIME) {
+                    timer = 0;
+                    pairIndex = (pairIndex + 1) % angleData[currentMode].pairs.length;
+                    updateUI();
+                }
+            }
+
+            drawScene();
+            requestAnimationFrame(animate);
+        }
+
+        // Initialize
+        updateUI();
+        requestAnimationFrame(animate);
+
+    </script>
+</body>
+</html>
