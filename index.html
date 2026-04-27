@@ -134,7 +134,6 @@
                 <div id="quizControls" class="hidden flex flex-col gap-4">
                     <div class="bg-indigo-50 p-6 rounded-xl border border-indigo-100 shadow-sm relative">
                         <div class="absolute top-4 right-4 flex gap-4">
-                            <button id="submitScoreBtn" class="text-sm font-bold text-emerald-600 hover:text-emerald-800 transition">Save Score</button>
                             <button id="exitQuizBtn" class="text-sm font-bold text-indigo-400 hover:text-indigo-700 transition">Exit</button>
                         </div>
                         <h3 class="font-bold text-indigo-900 text-xl mb-1">Quiz Question</h3>
@@ -187,7 +186,6 @@
         const quizAnswerInput = document.getElementById('quizAnswerInput');
         const quizSubmitBtn = document.getElementById('quizSubmitBtn');
         const quizNextBtn = document.getElementById('quizNextBtn');
-        const submitScoreBtn = document.getElementById('submitScoreBtn');
 
         // Replace this with your actual Google Apps Script Web App URL
         const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzE1GMcvhV2k56pN5t2enykjOV6I54pkAENsi69H43kVkLRdDVo4TJJEWx9vczKswg/exec';
@@ -208,6 +206,7 @@
         let questionAnswered = false;
         let quizQuestion = { rule: '', givenNum: 0, targetNum: 0, expected: 0 };
         let autoAdvanceTimeout = null;
+        let sessionId = ''; // Added to track the current quiz session
 
         // Geometry setup
         const lineY1 = 150; // Line AB
@@ -278,6 +277,7 @@
             score = 0;
             attempts = 0;
             isQuizMode = true;
+            sessionId = 'session_' + Date.now().toString() + '_' + Math.floor(Math.random() * 1000); // Generate unique session ID
             
             nameModal.classList.add('hidden');
             exploreControls.classList.add('hidden');
@@ -297,39 +297,24 @@
             updateUI(); // Restore normal exploration UI
         });
 
-        submitScoreBtn.addEventListener('click', async () => {
-            if (attempts === 0) {
-                // Custom UI modal could go here, but using simple alert per requirements
-                alert("Please answer at least one question before saving your score.");
-                return;
-            }
-            
-            const originalText = submitScoreBtn.innerText;
-            submitScoreBtn.innerText = "Saving...";
-            submitScoreBtn.disabled = true;
-
+        async function autoSaveScore() {
             try {
                 // Using text/plain avoids CORS preflight issues with Google Apps Script
                 await fetch(GOOGLE_APPS_SCRIPT_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
+                        sessionId: sessionId,
                         name: playerName,
                         score: score,
                         attempts: attempts
                     })
                 });
-                
-                submitScoreBtn.innerText = "Saved ✓";
-                submitScoreBtn.classList.replace("text-emerald-600", "text-slate-400");
-                submitScoreBtn.classList.replace("hover:text-emerald-800", "cursor-default");
+                console.log("Score automatically updated in Google Sheets.");
             } catch (error) {
-                console.error("Error submitting score:", error);
-                alert("Failed to save score. Check the console and ensure your Script URL is correct.");
-                submitScoreBtn.innerText = originalText;
-                submitScoreBtn.disabled = false;
+                console.error("Error auto-submitting score:", error);
             }
-        });
+        }
 
         quizSubmitBtn.addEventListener('click', checkAnswer);
         quizNextBtn.addEventListener('click', generateNextQuestion);
@@ -446,6 +431,7 @@
             }
             
             updateScoreDisplay();
+            autoSaveScore(); // Automatically send data to Google Sheets after checking the answer
         }
 
         // --- Drawing Methods ---
